@@ -1,9 +1,201 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pellora - lesson to check</title><style>*{box-sizing:border-box}body{font-family:Inter,system-ui,sans-serif;margin:0;background:#F8FAFC;color:#0F172A}header{padding:48px 24px 24px;max-width:1100px;margin:auto}h1{font-size:44px;margin:8px 0}.sub{color:#475569;max-width:65ch;line-height:1.5}.wrap{max-width:1100px;margin:auto;padding:24px;display:grid;grid-template-columns:1fr 1fr;gap:24px}@media(max-width:760px){.wrap{grid-template-columns:1fr}h1{font-size:32px}}.card{background:#fff;border:1px solid #E2E8F0;border-radius:12px;padding:24px}textarea,input,select{width:100%;padding:12px;border:1px solid #CBD5E1;border-radius:8px;font:inherit;margin:8px 0 16px}button{background:#0F766E;color:#fff;border:0;padding:12px 20px;border-radius:999px;font-weight:600;cursor:pointer;min-height:44px}button:hover{transform:translateY(-1px)}.ghost{background:#fff;color:#0F172A;border:1px solid #CBD5E1}.pill{display:inline-block;background:#EEF2FF;color:#0F766E;padding:4px 12px;border-radius:999px;font-size:13px;font-weight:600}li{margin:8px 0;line-height:1.5}.score{font-size:40px;font-weight:700;color:#0F766E}footer{max-width:1100px;margin:auto;padding:24px;color:#475569;font-size:14px}:focus-visible{outline:3px solid #0F766E;outline-offset:2px}</style></head><body>
-<header><span class="pill">ConstructEd demo - sample lesson labelled</span><h1>Pellora</h1><p class="sub">Turn any lesson text into a 5-minute understanding check. Teachers paste a paragraph; Pellora extracts key terms and builds recall, explain, apply and misconception questions - printable, large-text friendly, no student accounts, works offline in the browser.</p></header>
-<main class="wrap"><section class="card"><h2>1. Lesson</h2><label>Topic<input id="topic" value="Why the Moon changes shape"></label><label>Lesson text<textarea id="lesson" rows="10"></textarea></label>
-<button onclick="run()">Build check</button> <button class="ghost" onclick="demo()">Try demo lesson</button> <button class="ghost" onclick="window.print()">Print worksheet</button></section>
-<section class="card" aria-live="polite"><h2>2. Understanding check</h2><div id="out"><p class="sub">Empty state: paste a lesson or try the demo.</p></div></section></main>
-<footer>Pellora by Aaryan Singh (axhhed) - github.com/Aryan787913 - AI-assisted build, disclosed.</footer>
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pellora — Lesson to understanding check in one paste</title>
+<meta name="description" content="Paste any lesson text. Pellora extracts key terms and builds a printable 5-minute understanding check — recall, explain, apply and misconception questions. No student accounts, browser-only.">
+<meta property="og:title" content="Pellora — Lesson to understanding check in one paste">
+<meta property="og:description" content="Turn any lesson into a printable 5-minute check. No accounts, no uploads, works in the browser.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%230D9488'/%3E%3Cstop offset='1' stop-color='%23A3E635'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='100' height='100' rx='24' fill='url(%23g)'/%3E%3Cpath d='M34 24 V76 M34 26 h18 a13 13 0 0 1 0 26 H34' stroke='white' stroke-width='10' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#041210;--ink:#F0FDF9;--mut:#9FC6BC;--line:rgba(94,234,212,.18);--glass:rgba(255,255,255,.05);--a:#0D9488;--b:#10B981;--c:#A3E635;--amber:#FBBF24;--r:20px}
+html{scroll-behavior:smooth}
+body{font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+::selection{background:#0D9488;color:#fff}
+.bg{position:fixed;inset:0;z-index:-2;background:radial-gradient(900px 520px at 10% -5%,rgba(13,148,136,.42),transparent 60%),radial-gradient(800px 500px at 94% 6%,rgba(163,230,53,.22),transparent 60%),radial-gradient(720px 600px at 50% 118%,rgba(251,191,36,.14),transparent 60%),var(--bg)}
+.bg::after{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(94,234,212,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(94,234,212,.05) 1px,transparent 1px);background-size:54px 54px;mask-image:radial-gradient(ellipse 90% 62% at 50% 0%,#000 30%,transparent 78%)}
+.orb{position:fixed;border-radius:50%;filter:blur(72px);z-index:-1;opacity:.5;pointer-events:none;animation:drift 17s ease-in-out infinite alternate}
+.o1{width:420px;height:420px;background:#0F766E;top:-140px;left:-100px}
+.o2{width:330px;height:330px;background:#65A30D;top:24%;right:-140px;animation-delay:-6s}
+.o3{width:290px;height:290px;background:#B45309;bottom:-120px;left:40%;animation-delay:-11s;opacity:.35}
+@keyframes drift{to{transform:translate(54px,40px) scale(1.12)}}
+.wrap{max-width:1160px;margin:auto;padding:0 24px}
+nav{position:sticky;top:14px;z-index:20;margin-top:14px}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 18px;border:1px solid var(--line);border-radius:999px;background:rgba(4,24,20,.64);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 18px 50px rgba(0,0,0,.38)}
+.logo{display:flex;align-items:center;gap:11px;font-family:Sora;font-weight:800;font-size:19px;letter-spacing:-.02em;color:var(--ink);text-decoration:none}
+.mark{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-size:17px;color:#fff;background:linear-gradient(135deg,var(--a),var(--b) 55%,var(--c));box-shadow:0 8px 24px rgba(16,185,129,.5);animation:pulse 3.6s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 8px 34px rgba(163,230,53,.65)}}
+.navlinks{display:flex;gap:26px;align-items:center}
+.navlinks a{color:var(--mut);text-decoration:none;font-size:14px;font-weight:500;transition:color .2s}
+.navlinks a:hover{color:#fff}
+.btn{position:relative;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:12px 26px;border:0;border-radius:999px;font:600 15px Inter;cursor:pointer;text-decoration:none;color:#04211B;background:linear-gradient(120deg,#2DD4BF,var(--b) 50%,var(--c));background-size:180% 100%;box-shadow:0 12px 32px rgba(16,185,129,.42);transition:transform .22s ease,box-shadow .22s ease,background-position .45s ease}
+.btn:hover{transform:translateY(-2px);background-position:95% 0;box-shadow:0 18px 42px rgba(163,230,53,.45)}
+.btn:active{transform:translateY(0) scale(.98)}
+.btn::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 32%,rgba(255,255,255,.45) 50%,transparent 68%);transform:translateX(-130%);transition:transform .65s ease}
+.btn:hover::after{transform:translateX(130%)}
+.btn.small{min-height:40px;padding:8px 18px;font-size:14px}
+.ghost{background:rgba(255,255,255,.06);border:1px solid var(--line);box-shadow:none;color:var(--ink);backdrop-filter:blur(10px)}
+.ghost:hover{background:rgba(255,255,255,.11);box-shadow:0 12px 30px rgba(0,0,0,.3)}
+.hero{text-align:center;padding:88px 0 34px}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:7px 16px;border-radius:999px;border:1px solid var(--line);background:var(--glass);backdrop-filter:blur(10px);font-size:13px;font-weight:600;color:#99F6E4}
+.dot{width:8px;height:8px;border-radius:50%;background:#A3E635;box-shadow:0 0 0 0 rgba(163,230,53,.6);animation:ring 2.2s infinite}
+@keyframes ring{70%{box-shadow:0 0 0 9px rgba(163,230,53,0)}100%{box-shadow:0 0 0 0 rgba(163,230,53,0)}}
+h1{font-family:Sora;font-size:clamp(42px,7.2vw,76px);line-height:1.04;letter-spacing:-.035em;font-weight:800;margin:26px auto 20px;max-width:16ch}
+.grad{background:linear-gradient(95deg,#2DD4BF,#A3E635 48%,#FDE68A 82%,#2DD4BF);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 6s linear infinite}
+@keyframes shine{to{background-position:220% 0}}
+.sub{color:var(--mut);font-size:clamp(16px,2vw,19px);max-width:62ch;margin:0 auto}
+.cta{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:34px}
+.trust{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:26px;color:var(--mut);font-size:13.5px}
+.trust span{padding:6px 13px;border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,.035)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:52px 0 8px}
+.stat{padding:22px 16px;text-align:center;border:1px solid var(--line);border-radius:var(--r);background:var(--glass);backdrop-filter:blur(14px);transition:transform .25s ease,border-color .25s}
+.stat:hover{transform:translateY(-4px);border-color:rgba(94,234,212,.48)}
+.stat b{display:block;font-family:Sora;font-size:30px;letter-spacing:-.02em}
+.stat small{color:var(--mut);font-size:13px}
+section{padding:56px 0 8px}
+.eyebrow{text-align:center;color:#5EEAD4;font-weight:700;font-size:13px;letter-spacing:.16em;text-transform:uppercase}
+h2{font-family:Sora;font-size:clamp(30px,4.4vw,44px);letter-spacing:-.03em;text-align:center;margin:12px auto 14px;max-width:23ch;line-height:1.15}
+.lead{text-align:center;color:var(--mut);max-width:58ch;margin:0 auto 36px}
+.app{display:grid;grid-template-columns:1.02fr .98fr;gap:22px;align-items:start}
+.card{position:relative;border:1px solid var(--line);border-radius:24px;background:linear-gradient(165deg,rgba(255,255,255,.08),rgba(255,255,255,.028));backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);padding:28px;box-shadow:0 30px 70px rgba(0,0,0,.44);transition:border-color .3s}
+.card:hover{border-color:rgba(94,234,212,.44)}
+.card::before{content:"";position:absolute;inset:0 0 auto;height:1px;border-radius:24px;background:linear-gradient(90deg,transparent,rgba(153,246,228,.8),transparent)}
+.step{display:flex;align-items:center;gap:12px;font-family:Sora;font-size:20px;margin-bottom:8px}
+.num{width:32px;height:32px;flex:none;display:grid;place-items:center;border-radius:10px;font-size:15px;color:#04211B;background:linear-gradient(135deg,#2DD4BF,var(--c));box-shadow:0 8px 20px rgba(16,185,129,.5)}
+.hint{color:var(--mut);font-size:14.5px;margin-bottom:18px}
+label{display:block;font-size:13px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:#99F6E4;margin-top:16px}
+input,textarea{width:100%;margin-top:9px;padding:15px 16px;border-radius:16px;border:1px solid var(--line);background:rgba(2,18,15,.58);color:var(--ink);font:16px/1.6 Inter;transition:border-color .2s,box-shadow .2s}
+textarea{resize:vertical;min-height:196px}
+input::placeholder,textarea::placeholder{color:#5E857A}
+input:focus,textarea:focus{outline:none;border-color:#2DD4BF;box-shadow:0 0 0 4px rgba(45,212,191,.24)}
+.row{display:flex;gap:11px;flex-wrap:wrap;margin-top:20px}
+.privacy{display:flex;gap:9px;align-items:flex-start;margin-top:18px;padding:13px 15px;border-radius:14px;background:rgba(163,230,53,.08);border:1px solid rgba(163,230,53,.3);color:#D9F99D;font-size:14px}
+.empty{text-align:center;padding:44px 18px;color:var(--mut)}
+.empty .big{font-size:46px;display:block;margin-bottom:12px;animation:float 3.4s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-9px)}}
+.sheet{background:linear-gradient(170deg,rgba(255,255,255,.96),rgba(240,253,244,.92));color:#12312A;border-radius:18px;padding:26px;box-shadow:0 24px 55px rgba(0,0,0,.4);animation:sheetIn .65s cubic-bezier(.22,1,.36,1)}
+@keyframes sheetIn{from{opacity:0;transform:translateY(20px) rotate(-.6deg)}to{opacity:1;transform:none}}
+.sheet h3{font-family:Sora;font-size:22px;letter-spacing:-.02em;color:#0B3B32}
+.meta{display:flex;gap:9px;flex-wrap:wrap;margin:13px 0 4px}
+.meta span{padding:5px 12px;border-radius:999px;background:#CCFBF1;color:#115E59;font-size:13px;font-weight:600}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 4px}
+.chip{padding:6px 13px;border-radius:999px;background:#0F766E;color:#ECFDF5;font-size:13.5px;font-weight:600;opacity:0;animation:pop .45s ease forwards}
+@keyframes pop{from{opacity:0;transform:translateY(10px) scale(.94)}to{opacity:1;transform:none}}
+.q{margin-top:15px;padding:16px 17px;border:1.5px dashed #99D8CC;border-radius:15px;background:rgba(255,255,255,.65);opacity:0;animation:pop .55s ease forwards}
+.q .type{display:inline-block;padding:3px 11px;border-radius:999px;font-size:11.5px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;background:linear-gradient(120deg,#0D9488,#65A30D);color:#fff;margin-bottom:8px}
+.q p{font-size:15.5px;line-height:1.6}
+.lines{margin-top:11px;display:grid;gap:17px}
+.lines i{display:block;border-bottom:1.5px solid #C7E8DF}
+.note{margin-top:17px;font-size:13.5px;color:#4B7268}
+.feats{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.feat{padding:28px;border:1px solid var(--line);border-radius:var(--r);background:var(--glass);backdrop-filter:blur(14px);transition:transform .28s ease,border-color .28s,box-shadow .28s}
+.feat:hover{transform:translateY(-6px);border-color:rgba(94,234,212,.52);box-shadow:0 24px 50px rgba(0,0,0,.38)}
+.ico{width:50px;height:50px;display:grid;place-items:center;font-size:23px;border-radius:15px;margin-bottom:17px;background:linear-gradient(145deg,rgba(13,148,136,.36),rgba(163,230,53,.2));border:1px solid var(--line)}
+.feat h3{font-family:Sora;margin:0 0 8px;font-size:18px}
+.feat p{color:var(--mut);font-size:15px}
+.how{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.how .feat{text-align:center}
+.how .ico{margin:0 auto 16px;font-family:Sora;font-weight:800;color:#99F6E4}
+.final{text-align:center;padding:64px 30px;margin:64px 0 10px;border:1px solid var(--line);border-radius:28px;background:linear-gradient(150deg,rgba(13,148,136,.28),rgba(16,185,129,.15),rgba(163,230,53,.13));backdrop-filter:blur(16px)}
+.final h2{margin-top:0}
+footer{padding:38px 0 46px;text-align:center;color:var(--mut);font-size:14px}
+footer a{color:#99F6E4}
+.reveal{opacity:0;transform:translateY(26px);transition:opacity .75s ease,transform .75s cubic-bezier(.22,1,.36,1)}
+.reveal.in{opacity:1;transform:none}
+.d1{transition-delay:.08s}.d2{transition-delay:.16s}.d3{transition-delay:.24s}
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,80px);z-index:50;padding:13px 22px;border-radius:999px;background:rgba(4,30,25,.94);border:1px solid rgba(94,234,212,.55);backdrop-filter:blur(14px);font-weight:600;font-size:14.5px;box-shadow:0 20px 50px rgba(0,0,0,.5);transition:transform .45s cubic-bezier(.22,1,.36,1);pointer-events:none;max-width:92vw;text-align:center}
+.toast.show{transform:translate(-50%,0)}
+:focus-visible{outline:3px solid #2DD4BF;outline-offset:3px}
+@media(max-width:860px){.app,.feats,.how{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}.navlinks a:not(.btn){display:none}.hero{padding-top:56px}.card{padding:22px}}
+@media(max-width:480px){.row .btn{flex:1}.stats{gap:11px}.stat b{font-size:24px}.sheet{padding:20px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001s!important;transition-duration:.001s!important}html{scroll-behavior:auto}.reveal{opacity:1;transform:none}}
+@media print{
+ body{background:#fff}.bg,.orb,nav,.hero,section:not(#try),footer,.toast,#try .eyebrow,#try h2,#try .lead,.app>.card:first-child,.app>.card .step,.app>.card .hint{display:none!important}
+ .wrap{padding:0}.app{grid-template-columns:1fr}.card{border:0;box-shadow:none;background:#fff;padding:0;backdrop-filter:none}
+ .sheet{box-shadow:none;border:1px solid #ccc;animation:none}.q,.chip{opacity:1;animation:none}
+}
+</style></head>
+<body>
+<div class="bg"></div><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div>
+<div class="wrap">
+<nav><div class="nav">
+<a class="logo" href="#"><span class="mark">P</span>Pellora</a>
+<div class="navlinks"><a href="#try">Try it</a><a href="#why">Why Pellora</a><a href="#how">How it works</a><a class="btn small" href="#try">Build a check</a></div>
+</div></nav>
+
+<header class="hero">
+<span class="pill reveal in"><span class="dot"></span>ConstructEd demo · sample lesson labelled</span>
+<h1 class="reveal in d1">Any lesson, turned into a <span class="grad">5-minute check.</span></h1>
+<p class="sub reveal in d2">Teachers paste a paragraph. Pellora extracts the key terms and builds recall, explain, apply and misconception questions — printable, large-text friendly, no student accounts, works right in the browser.</p>
+<div class="cta reveal in d3"><a class="btn" href="#try">Build a check →</a><button class="btn ghost" onclick="demo();document.getElementById('try').scrollIntoView({behavior:'smooth'})">▶ Try the demo lesson</button></div>
+<div class="trust reveal in d3"><span>🖨️ Print-ready worksheet</span><span>🚫 No student accounts</span><span>🔒 Nothing is uploaded</span><span>📶 Works on weak connections</span></div>
+<div class="stats">
+<div class="stat reveal"><b data-count="5">0</b><small>question types</small></div>
+<div class="stat reveal d1"><b data-count="6">0</b><small>key terms extracted</small></div>
+<div class="stat reveal d2"><b><span data-count="5">0</span> min</b><small>classroom check</small></div>
+<div class="stat reveal d3"><b data-count="0">0</b><small>accounts needed</small></div>
+</div>
+</header>
+
+<section id="try">
+<p class="eyebrow reveal">Live demo</p><h2 class="reveal">Paste a lesson. <span class="grad">Get the worksheet.</span></h2>
+<p class="lead reveal">Try the labelled Moon-phases sample, then paste your own lesson and print the check for class.</p>
+<div class="app">
+<div class="card reveal">
+<div class="step"><span class="num">1</span>Your lesson</div>
+<p class="hint">A topic and a few sentences is all Pellora needs. Questions come from your own words.</p>
+<label for="topic">Topic</label>
+<input id="topic" value="Why the Moon changes shape">
+<label for="lesson">Lesson text</label>
+<textarea id="lesson" rows="9" placeholder="Paste your lesson paragraph here…"></textarea>
+<div class="row">
+<button class="btn" onclick="run()">Build check ✓</button>
+<button class="btn ghost" onclick="demo()">Try demo lesson</button>
+<button class="btn ghost" onclick="window.print()">🖨️ Print worksheet</button>
+</div>
+<div class="privacy">🔒<span><b>Private by design.</b> Your lesson stays in this browser — nothing is uploaded or stored.</span></div>
+</div>
+<div class="card reveal d1" aria-live="polite">
+<div class="step"><span class="num">2</span>Understanding check</div>
+<p class="hint">Key terms, five question types and writing lines — ready to print.</p>
+<div id="out"><div class="empty"><span class="big">🌙</span><b>No check yet</b><br>Paste a lesson — or tap “Try demo lesson”.</div></div>
+</div>
+</div>
+</section>
+
+<section id="why">
+<p class="eyebrow reveal">Why Pellora</p><h2 class="reveal">Did they understand? <span class="grad">Know today.</span></h2>
+<p class="lead reveal">Writing check questions takes time teachers do not have. Pellora drafts them from the lesson itself, in seconds.</p>
+<div class="feats">
+<div class="feat reveal"><div class="ico">🧠</div><h3>Five ways to think</h3><p>Recall, explain, apply, check misconception and vocabulary — deeper than copying definitions.</p></div>
+<div class="feat reveal d1"><div class="ico">🔑</div><h3>Key terms, surfaced</h3><p>The most important words in your lesson become chips students must define with an everyday example.</p></div>
+<div class="feat reveal d2"><div class="ico">🖨️</div><h3>Paper-first friendly</h3><p>A clean printable worksheet with writing lines — for classrooms where devices and data are scarce.</p></div>
+<div class="feat reveal"><div class="ico">🚫</div><h3>No accounts, ever</h3><p>No student logins, no sign-up wall, no app to install. Open the page and teach.</p></div>
+<div class="feat reveal d1"><div class="ico">🔍</div><h3>Transparent rules</h3><p>Questions are built from your sentences by visible rules — the teacher reviews before class, always.</p></div>
+<div class="feat reveal d2"><div class="ico">🌍</div><h3>Every classroom</h3><p>Large text, simple language and a five-minute format that fits real school days worldwide.</p></div>
+</div>
+</section>
+
+<section id="how">
+<p class="eyebrow reveal">How it works</p><h2 class="reveal">Paste. Build. <span class="grad">Print.</span></h2>
+<p class="lead reveal">From lesson text to worksheet in under a minute.</p>
+<div class="how">
+<div class="feat reveal"><div class="ico">1</div><h3>Paste</h3><p>Drop in the topic and the lesson paragraph you just taught.</p></div>
+<div class="feat reveal d1"><div class="ico">2</div><h3>Build</h3><p>Pellora extracts key terms and drafts five kinds of questions.</p></div>
+<div class="feat reveal d2"><div class="ico">3</div><h3>Print &amp; check</h3><p>Print the worksheet, collect answers, see who understood — today.</p></div>
+</div>
+<div class="final reveal">
+<h2>Know what landed, <span class="grad">before the bell.</span></h2>
+<p class="lead">Run the Moon-phases demo now — it takes ten seconds.</p>
+<button class="btn" onclick="demo();document.getElementById('try').scrollIntoView({behavior:'smooth'})">▶ Run the demo lesson</button>
+</div>
+</section>
+
+<footer>Pellora by <b>Aaryan Singh (axhhed)</b> · <a href="https://github.com/Aryan787913/pellora">github.com/Aryan787913/pellora</a><br>AI-assisted build, disclosed. Sample lesson is labelled demo text. Teacher review before class.</footer>
+</div>
+<div class="toast" id="toast" role="status"></div>
 <script>
 function makePellora(topic,text){
  const sentences=(text||"").split(/[.!?]+/).map(s=>s.trim()).filter(s=>s.length>25);
@@ -15,7 +207,31 @@ function makePellora(topic,text){
 }
 if(typeof module!=="undefined") module.exports={makePellora};
 
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let toastT;
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2600)}
 function demo(){document.getElementById('lesson').value="The Moon does not change its real shape as it orbits Earth. Sunlight lights half of the Moon, and from Earth we see different parts of that lit half during the month. A full moon happens when the whole lit side faces Earth. A new moon happens when the lit side faces away from Earth. The cycle repeats about every 29.5 days because the Moon keeps orbiting while Earth also moves around the Sun.";run()}
-function run(){const r=makePellora(document.getElementById('topic').value,document.getElementById('lesson').value);
-document.getElementById('out').innerHTML='<h3>'+r.topic+'</h3><p>Reading time about '+r.readingMinutes+' min (words/150, rounded). Key terms: '+(r.keywords.join(', ')||'none found')+'</p><ol>'+r.questions.map(x=>'<li><b>'+x.type+':</b> '+x.q+'</li>').join('')+'</ol><p class="sub">Teacher note: questions are generated from your text by transparent rules - review before class.</p>'}
+function run(){
+ const r=makePellora(document.getElementById('topic').value,document.getElementById('lesson').value);
+ if(!r.questions.length){
+   document.getElementById('out').innerHTML='<div class="empty"><span class="big">✏️</span><b>Add a little more lesson text</b><br>Pellora needs a few full sentences to build questions from.</div>';
+   toast('Add a few full sentences, then build again');return;
+ }
+ document.getElementById('out').innerHTML=
+ '<div class="sheet"><h3>'+esc(r.topic)+'</h3>'
+ +'<div class="meta"><span>⏱️ Reading time ≈ '+r.readingMinutes+' min (words ÷ 150)</span><span>❓ '+r.questions.length+' questions</span><span>✍️ Name: ____________</span></div>'
+ +(r.keywords.length?'<div class="chips">'+r.keywords.map((k,i)=>'<span class="chip" style="animation-delay:'+(i*0.08)+'s">'+esc(k)+'</span>').join('')+'</div>':'')
+ +r.questions.map((x,i)=>'<div class="q" style="animation-delay:'+(0.12+i*0.13)+'s"><span class="type">'+(i+1)+' · '+esc(x.type)+'</span><p>'+esc(x.q)+'</p><div class="lines"><i></i><i></i></div></div>').join('')
+ +'<p class="note">Teacher note: questions are generated from your text by transparent rules — review before class.</p></div>';
+ toast('✅ Check built — '+r.questions.length+' questions, ready to print');
+}
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.14});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+const cio=new IntersectionObserver(es=>es.forEach(e=>{
+ if(!e.isIntersecting)return;cio.unobserve(e.target);
+ const end=+e.target.dataset.count,t0=performance.now();
+ (function tick(t){const p=Math.min(1,(t-t0)/1200);e.target.textContent=Math.round(end*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(tick)})(t0);
+}),{threshold:.5});
+document.querySelectorAll('[data-count]').forEach(el=>cio.observe(el));
+if(new URLSearchParams(location.search).has('demo'))demo();
 </script></body></html>
